@@ -236,6 +236,7 @@
                         <li><code>golem publish</code> - Publish your package</li>
                         <li><code>golem build</code> - Build .tar.bool archive</li>
                         <li><code>golem login &lt;user&gt; &lt;pass&gt;</code> - Authenticate</li>
+                        <li><code>golem oauth login</code> - Authenticate with a Bearer token</li>
                         <li><code>golem run &lt;script&gt;</code> - Execute a script</li>
                     </ul>
                 </div>
@@ -291,7 +292,7 @@
                 <!-- API Reference -->
                 <div class="docs-section" id="api-reference">
                     <h2><i class="fas fa-plug"></i> API Reference</h2>
-                    <div class="code-block"><span class="lang-tag">http</span><code>POST /v5.2/auth/login<br>POST /v5.2/auth/register<br><br>GET  /v5.2/package/search?q=query<br>GET  /v5.2/package/{name}<br>POST /v5.2/package/upload/{scope}/{name}<br><br>GET  /api/v1/package/{name}/dependencies<br>GET  /api/v1/package/{name}/reviews<br>POST /api/v1/package/{name}/review<br><br>GET  /badge/{label}-{value}-{color}</code></div>
+                    <div class="code-block"><span class="lang-tag">http</span><code>POST /v5.2/auth/login<br>POST /v5.2/auth/register<br>POST /v5.2/auth/token        # Issue a non-expiring zhg_ token<br>GET  /v5.2/auth/me           # Authorization: Bearer &lt;token&gt;<br>POST /v5.2/auth/token/revoke # Revoke that token<br><br>GET  /v5.2/package/search?q=query<br>GET  /v5.2/package/{name}<br>POST /v5.2/package/upload/{scope}/{name}<br><br>GET  /api/v1/package/{name}/dependencies<br>GET  /api/v1/package/{name}/reviews<br>POST /api/v1/package/{name}/review<br><br>GET  /badge/{label}-{value}-{color}</code></div>
                 </div>
 
                 <!-- Registry -->

@@ -649,10 +649,67 @@ class SecurityUtils:
             GitHubManager.save_to_github('tokens/tokens.json', tokens_db, f"Token {username}")
         
         return token
+
+    @staticmethod
+    def generate_personal_token(username, role="user"):
+        """Create a revocable, non-expiring personal token for CLI clients.
+
+        The raw credential is returned once. Only its SHA-256 digest is stored
+        in the registry data, so a repository read cannot recover the token.
+        """
+        raw_token = "zhg_" + secrets.token_hex(32)
+        digest = hashlib.sha256(raw_token.encode('utf-8')).hexdigest()
+        tokens_db = GitHubManager.read_from_github('tokens/tokens.json', {'tokens': []})
+        if not isinstance(tokens_db, dict):
+            tokens_db = {'tokens': []}
+        records = tokens_db.setdefault('tokens', [])
+        records.append({
+            'token_hash': digest,
+            'username': username,
+            'role': role,
+            'kind': 'personal',
+            'created_at': datetime.utcnow().isoformat(),
+            'expires_at': None,
+            'active': True
+        })
+        if not GitHubManager.save_to_github('tokens/tokens.json', tokens_db, f"Personal token {username}"):
+            raise RuntimeError('Could not save personal token')
+        return raw_token
+
+    @staticmethod
+    def revoke_personal_token(token):
+        """Revoke a personal token without exposing its raw value in storage."""
+        digest = hashlib.sha256(token.encode('utf-8')).hexdigest()
+        tokens_db = GitHubManager.read_from_github('tokens/tokens.json', {'tokens': []})
+        if not isinstance(tokens_db, dict):
+            return False
+        changed = False
+        for record in tokens_db.get('tokens', []):
+            if record.get('token_hash') and hmac.compare_digest(record['token_hash'], digest):
+                record['active'] = False
+                record['revoked_at'] = datetime.utcnow().isoformat()
+                changed = True
+        if not changed:
+            return False
+        return GitHubManager.save_to_github('tokens/tokens.json', tokens_db, 'Revoke personal token')
     
     @staticmethod
     def validate_token(token):
         """Valide un token JWT avec PyJWT"""
+        if token and token.startswith('zhg_'):
+            digest = hashlib.sha256(token.encode('utf-8')).hexdigest()
+            tokens_db = GitHubManager.read_from_github('tokens/tokens.json', {'tokens': []})
+            if isinstance(tokens_db, dict):
+                for record in tokens_db.get('tokens', []):
+                    stored = record.get('token_hash', '')
+                    if stored and hmac.compare_digest(stored, digest) and record.get('active', True):
+                        return {
+                            'username': record.get('username', ''),
+                            'role': record.get('role', 'user'),
+                            'token': token,
+                            'token_kind': 'personal'
+                        }
+            return None
         try:
             payload = jwt.decode(token, SecurityConfig.JWT_SECRET, algorithms=['HS256'])
             username = payload.get('username')
@@ -665,7 +722,8 @@ class SecurityUtils:
                         return {
                             'username': username,
                             'role': t.get('role'),
-                            'token': token
+                            'token': token,
+                            'token_kind': 'jwt'
                         }
             return None
         except jwt.ExpiredSignatureError:
@@ -849,10 +907,10 @@ def token_required(f):
         token = None
         
         # Vérifier dans headers
-        if 'Authorization' in request.headers:
-            parts = request.headers['Authorization'].split(" ")
-            if len(parts) > 1:
-                token = parts[1]
+        authorization = request.headers.get('Authorization', '')
+        scheme, separator, credentials = authorization.partition(' ')
+        if separator and scheme.lower() == 'bearer':
+            token = credentials.strip()
         
         # Vérifier dans cookies
         if not token:
@@ -952,6 +1010,7 @@ def api_v52_login():
             response = jsonify({
                 'success': True,
                 'token': token,
+                'username': user['username'],
                 'user': {
                     'username': user['username'],
                     'role': user.get('role', 'user'),
@@ -967,9 +1026,66 @@ def api_v52_login():
             return response
         
         return jsonify({'error': 'Invalid credentials'}), 401
-        
+
     except ValidationError as e:
         return jsonify({'error': str(e)}), 400
+
+
+@app.route('/v5.2/auth/token', methods=['POST'])
+@rate_limit()
+def api_v52_personal_token():
+    """Issue a revocable non-expiring Bearer token for Golem and CI clients."""
+    try:
+        data = request.get_json(silent=True) or {}
+        validated = UserLogin(**data)
+        db = GitHubManager.read_from_github('database/users.json', {'users': []})
+        user = next((u for u in db.get('users', []) if u.get('username') == validated.username), None)
+        if not user or not SecurityUtils.check_password(validated.password, user.get('password', '')):
+            return jsonify({'error': 'Invalid credentials'}), 401
+
+        personal_token = SecurityUtils.generate_personal_token(
+            validated.username,
+            user.get('role', 'user')
+        )
+        return jsonify({
+            'success': True,
+            'token': personal_token,
+            'token_type': 'Bearer',
+            'expires_at': None,
+            'username': user['username'],
+            'user': {
+                'username': user['username'],
+                'role': user.get('role', 'user')
+            }
+        })
+    except ValidationError:
+        return jsonify({'error': 'Username and password are required'}), 400
+    except Exception as exc:
+        app.logger.error(f"Personal token issue failed: {type(exc).__name__}: {exc}")
+        return jsonify({'error': 'Could not issue personal token'}), 500
+
+
+@app.route('/v5.2/auth/me', methods=['GET'])
+@token_required
+def api_v52_auth_me():
+    """Return the identity associated with the supplied Bearer token."""
+    return jsonify({
+        'authenticated': True,
+        'username': g.user.get('username', ''),
+        'role': g.user.get('role', 'user'),
+        'token_kind': g.user.get('token_kind', 'jwt')
+    })
+
+
+@app.route('/v5.2/auth/token/revoke', methods=['POST'])
+@token_required
+def api_v52_revoke_personal_token():
+    """Revoke the personal token supplied in the Authorization header."""
+    if g.user.get('token_kind') != 'personal':
+        return jsonify({'error': 'Only personal tokens can be revoked here'}), 400
+    if not SecurityUtils.revoke_personal_token(g.user.get('token', '')):
+        return jsonify({'error': 'Token could not be revoked'}), 404
+    return jsonify({'success': True, 'revoked': True})
 
 
 @app.route('/v5.2/auth/register', methods=['POST'])
