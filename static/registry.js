@@ -42,6 +42,14 @@ if (dependencyPanel) {
                     name.textContent = String(item.name || 'Unknown package');
                     version.textContent = String(item.version || '*');
                     row.append(name, version);
+                    const files = group === 'dev_dependencies' && data.dev_preinstall
+                        ? data.dev_preinstall[item.name] : null;
+                    if (Array.isArray(files) && files.length) {
+                        const note = document.createElement('small');
+                        note.className = 'registry-preinstall';
+                        note.textContent = 'Preinstall for: ' + files.join(', ');
+                        row.append(note);
+                    }
                     list.append(row);
                 }
             }

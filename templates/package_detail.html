@@ -69,6 +69,7 @@
     </dl>
 
     <div class="registry-content">
+        <div class="registry-main">
         <section class="registry-readme" aria-labelledby="readme-title">
             <h2 id="readme-title">README</h2>
             {% if readme_html %}
@@ -81,7 +82,35 @@
             {% endif %}
         </section>
 
+        {% if package_documents %}
+        <div class="registry-documents">
+            {% for doc in package_documents %}
+            <section class="registry-readme" id="project-document-{{ loop.index }}">
+                <h2>{{ doc.title }}</h2>
+                {% if doc.html %}
+                <article class="markdown-body">{{ doc.html|safe }}</article>
+                {% else %}
+                <pre class="registry-document-text">{{ doc.text }}</pre>
+                {% endif %}
+            </section>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        </div>
+
         <aside class="registry-sidebar">
+            {% if package_documents %}
+            <nav class="registry-panel" aria-label="Project documents">
+                <h2>Project documents</h2>
+                <p class="registry-muted">Read the project guidelines and license.</p>
+                <ul class="registry-document-links">
+                    {% for doc in package_documents %}
+                    <li><a href="#project-document-{{ loop.index }}">{{ doc.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            </nav>
+            {% endif %}
             <section class="registry-panel registry-dependencies"
                      data-dependencies-url="{{ url_for('api_package_dependencies', name=package.name, scope=package.scope, version=selected.version, release=selected.get('release', 'r0'), arch=selected.get('arch', 'x86_64')) }}"
                      aria-labelledby="dependencies-title">
@@ -94,6 +123,7 @@
                     </section>
                     <section data-dependency-section="dev_dependencies" hidden>
                         <h3>Development</h3>
+                        <p class="registry-muted">Tools used to develop and test this package.</p>
                         <ul data-dependency-list="dev_dependencies"></ul>
                     </section>
                 </div>
@@ -101,7 +131,7 @@
             </section>
 
             <section class="registry-panel" id="versions" aria-labelledby="versions-title">
-                <h2 id="versions-title">Versions</h2>
+                <h2 id="versions-title">Versions <span class="registry-count">{{ versions|length }}</span></h2>
                 {% if versions %}
                 <ol class="registry-versions">
                     {% for record in versions %}

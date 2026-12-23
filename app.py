@@ -1695,6 +1695,7 @@ def api_package_dependencies(name):
         content = GitHubManager.read_from_github(pkg_path, default=None, binary=True)
         deps = []
         dev_deps = []
+        dev_preinstall = {}
         
         if content:
             app.logger.debug(f"✅ Package archive found ({len(content)} bytes), extracting Manifest.toml...")
@@ -1717,6 +1718,19 @@ def api_package_dependencies(name):
                             
                             manifest_content = tar.extractfile(member).read().decode('utf-8', errors='ignore')
                             app.logger.debug(f"📄 Manifest.toml content ({len(manifest_content)} bytes):\n{manifest_content[:500]}")
+                            
+                            try:
+                                manifest_data = tomllib.loads(manifest_content)
+                                dev_section = manifest_data.get('dev', {})
+                                if isinstance(dev_section, dict):
+                                    entries = dev_section.get('preinstall', {})
+                                    if isinstance(entries, dict):
+                                        dev_preinstall = {
+                                            str(name): [item for item in files if isinstance(item, str)]
+                                            for name, files in entries.items() if isinstance(files, list)
+                                        }
+                            except tomllib.TOMLDecodeError:
+                                app.logger.warning("Invalid TOML in package manifest")
                             
                             # Parser le TOML
                             current_section = ''
@@ -1748,7 +1762,7 @@ def api_package_dependencies(name):
                                         })
                                         app.logger.debug(f"  📦 Production dependency: {key} = {val}")
                                     
-                                    elif current_section == 'dev-dependencies':
+                                    elif current_section in ('dev-dependencies', 'dev.dependencies', 'dev.dependance'):
                                         dev_deps.append({
                                             'name': key,
                                             'version': val,
@@ -1778,7 +1792,8 @@ def api_package_dependencies(name):
         
         return jsonify({
             'dependencies': deps,
-            'dev_dependencies': dev_deps
+            'dev_dependencies': dev_deps,
+            'dev_preinstall': dev_preinstall
         })
     
     except Exception as e:
@@ -2064,6 +2079,7 @@ def package_detail_page(name):
         abort(404, description="Package not found")
 
     readme_html = ''
+    package_documents = []
     filename = f"{name}-{selected['version']}-{selected.get('release', 'r0')}-{selected.get('arch', 'x86_64')}.tar.bool"
     pkg_path = f"packages/{selected['scope']}/{name}/{filename}"
 
@@ -2074,6 +2090,32 @@ def package_detail_page(name):
             with open(temp_path, 'wb') as f:
                 f.write(content)
 
+            # Show project documents included in this exact package version.
+            document_names = {
+                'license': 'License', 'license.md': 'License', 'license.txt': 'License',
+                'contributing.md': 'Contributing', 'contributing': 'Contributing',
+                'code_of_conduct.md': 'Code of conduct', 'code-of-conduct.md': 'Code of conduct',
+                'codeofconduct.md': 'Code of conduct', 'security.md': 'Security',
+            }
+            with tarfile.open(temp_path, 'r:*') as archive:
+                seen = set()
+                for member in archive.getmembers():
+                    parts = member.name.replace('\\', '/').strip('/').split('/')
+                    if not member.isfile() or len(parts) > 2 or any(p == '..' for p in parts):
+                        continue
+                    key = parts[-1].lower()
+                    if key not in document_names or document_names[key] in seen or member.size > 262144:
+                        continue
+                    stream = archive.extractfile(member)
+                    if stream is None:
+                        continue
+                    text = stream.read().decode('utf-8', errors='replace')
+                    package_documents.append({
+                        'title': document_names[key],
+                        'html': MarkdownRenderer.render(text) if key.endswith('.md') else '',
+                        'text': text,
+                    })
+                    seen.add(document_names[key])
             readme_text = MarkdownRenderer.extract_from_tar(temp_path)
             if readme_text:
                 readme_html = MarkdownRenderer.render(readme_text)
@@ -2083,6 +2125,7 @@ def package_detail_page(name):
         package=package_group,
         selected=selected,
         readme_html=readme_html,
+        package_documents=package_documents,
         versions=sorted(
             package_group.get('_version_records', []),
             key=_package_version_key,

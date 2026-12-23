@@ -347,3 +347,52 @@
     .registry-button,
     .registry-copy { transition: none; }
 }
+
+.registry-main { min-width: 0; }
+.registry-documents { display: grid; gap: 1rem; margin-top: 1rem; }
+.registry-document-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.registry-document-links { padding-left: 1.25rem; }
+.registry-document-links a { color: inherit; }
+
+/* Keep long package names and file lists readable in the sidebar. */
+.registry-dependencies li {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+    align-items: baseline;
+}
+.registry-preinstall {
+    flex-basis: 100%;
+    color: var(--text-secondary);
+    font-size: .75rem;
+    line-height: 1.5;
+}
+.registry-count {
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border-radius: 1rem;
+    padding: .15rem .5rem;
+    font-size: .75rem;
+}
+.registry-document-links {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: .4rem;
+}
+.registry-document-links a {
+    display: block;
+    padding: .55rem .65rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+}
+.registry-document-links a:hover {
+    background: var(--bg-secondary);
+    text-decoration: underline;
+}
+.registry-versions a {
+    align-items: center;
+    border-bottom-color: var(--border-color);
+}
+.registry-versions a[aria-current="page"] {
+    border-color: var(--accent-cyan);
+}
