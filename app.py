@@ -448,10 +448,10 @@ class CookieManager:
                 samesite=app.config.get('SESSION_COOKIE_SAMESITE', 'Lax'),
                 path='/'
             )
-            app.logger.info(f"✅ Cookie {name} set successfully")
+            app.logger.info(f"[ok] Cookie {name} set successfully")
             return response
         except Exception as e:
-            app.logger.error(f"❌ Failed to set cookie {name}: {e}")
+            app.logger.error(f"[error] Failed to set cookie {name}: {e}")
             return response
     
     @staticmethod
@@ -469,7 +469,7 @@ class CookieManager:
             decrypted = fernet.decrypt(encrypted.encode()).decode()
             return decrypted
         except Exception as e:
-            app.logger.warning(f"⚠️ Failed to decrypt cookie {name}: {str(e)[:50]}")
+            app.logger.warning(f"[warning] Failed to decrypt cookie {name}: {str(e)[:50]}")
             # Retourner None silencieusement - l'utilisateur devra se reconnecter
             return None
     
@@ -477,7 +477,7 @@ class CookieManager:
     def delete_secure_cookie(response, name):
         """Supprime un cookie"""
         response.set_cookie(name, '', expires=0, path='/')
-        app.logger.info(f"🗑️ Cookie {name} deleted")
+        app.logger.info(f"[delete]️ Cookie {name} deleted")
         return response
 # ============================================================================
 # CACHE & PERFORMANCE
@@ -692,6 +692,22 @@ class SecurityUtils:
         if not changed:
             return False
         return GitHubManager.save_to_github('tokens/tokens.json', tokens_db, 'Revoke personal token')
+
+    @staticmethod
+    def revoke_personal_tokens_for_user(username):
+        """Revoke every personal token owned by one user."""
+        tokens_db = GitHubManager.read_from_github('tokens/tokens.json', {'tokens': []})
+        if not isinstance(tokens_db, dict):
+            return False
+        changed = False
+        for record in tokens_db.get('tokens', []):
+            if record.get('kind') == 'personal' and record.get('username') == username and record.get('active', True):
+                record['active'] = False
+                record['revoked_at'] = datetime.utcnow().isoformat()
+                changed = True
+        if not changed:
+            return True
+        return GitHubManager.save_to_github('tokens/tokens.json', tokens_db, f'Revoke personal tokens for {username}')
     
     @staticmethod
     def validate_token(token):
@@ -864,15 +880,15 @@ def before_request():
             try:
                 user = SecurityUtils.validate_token(token)
                 if user:
-                    app.logger.info(f"✅ User {user.get('username')} authenticated via cookie")
+                    app.logger.info(f"[ok] User {user.get('username')} authenticated via cookie")
                     session['user'] = user
                     session['token'] = token
                 else:
-                    app.logger.warning("⚠️ Invalid token found in cookie")
+                    app.logger.warning("[warning] Invalid token found in cookie")
                     # Le cookie est invalide, on le supprimera dans la réponse
                     g.invalid_cookie = True
             except Exception as e:
-                app.logger.error(f"🔥 Error validating token: {e}")
+                app.logger.error(f"[hot] Error validating token: {e}")
                 g.invalid_cookie = True
 @app.after_request
 def after_request(response):
@@ -886,7 +902,7 @@ def after_request(response):
     # Nettoyer les cookies invalides si nécessaire
     if hasattr(g, 'invalid_cookie') and g.invalid_cookie:
         CookieManager.delete_secure_cookie(response, 'zarch_token')
-        app.logger.info("🗑️ Removed invalid cookie")
+        app.logger.info("[delete]️ Removed invalid cookie")
     
     # Audit logging
     duration = (datetime.now() - g.request_time).total_seconds()
@@ -963,20 +979,20 @@ def safe_read_json(path, default=None):
         if isinstance(data, str):
             try:
                 data = json.loads(data)
-                app.logger.debug(f"📄 Parsed JSON string from {path}")
+                app.logger.debug(f"[file] Parsed JSON string from {path}")
             except json.JSONDecodeError:
-                app.logger.warning(f"⚠️ Invalid JSON in {path}, using default")
+                app.logger.warning(f"[warning] Invalid JSON in {path}, using default")
                 return default
         
         # Vérifier que c'est bien un dict
         if not isinstance(data, dict):
-            app.logger.warning(f"⚠️ Unexpected type for {path}: {type(data).__name__}, using default")
+            app.logger.warning(f"[warning] Unexpected type for {path}: {type(data).__name__}, using default")
             return default
         
         return data
         
     except Exception as e:
-        app.logger.error(f"❌ Error reading {path}: {type(e).__name__}: {str(e)}")
+        app.logger.error(f"[error] Error reading {path}: {type(e).__name__}: {str(e)}")
         return default
 # ============================================================================
 # ROUTES API VERSIONNÉES (/v5.2/)
@@ -1691,70 +1707,70 @@ def index():
 def goscript_doc():
     """Serve the full Goscript documentation from the GitHub README"""
     try:
-        app.logger.info("📖 Fetching Goscript documentation from GitHub...")
+        app.logger.info("[docs] Fetching Goscript documentation from GitHub...")
         
         # Attempt 1: Read from GitHub repository (configured branch)
-        app.logger.debug("🔍 Attempt 1: Reading docs/README-GOSCRIPT.md from configured branch...")
+        app.logger.debug("[search] Attempt 1: Reading docs/README-GOSCRIPT.md from configured branch...")
         readme_content = GitHubManager.read_from_github(
             'docs/README-GOSCRIPT.md',
             default=None
         )
         
         if readme_content is not None:
-            app.logger.debug("✅ Found docs/README-GOSCRIPT.md via GitHubManager")
+            app.logger.debug("[ok] Found docs/README-GOSCRIPT.md via GitHubManager")
         else:
             # Attempt 2: Try root of the repo
-            app.logger.debug("🔍 Attempt 2: Trying README-GOSCRIPT.md at repo root...")
+            app.logger.debug("[search] Attempt 2: Trying README-GOSCRIPT.md at repo root...")
             readme_content = GitHubManager.read_from_github(
                 'README-GOSCRIPT.md',
                 default=None
             )
             
             if readme_content is not None:
-                app.logger.debug("✅ Found README-GOSCRIPT.md at repo root")
+                app.logger.debug("[ok] Found README-GOSCRIPT.md at repo root")
         
         if readme_content is None:
             # Attempt 3: Direct raw GitHub API on the configured branch
             raw_url = f"https://raw.githubusercontent.com/{SecurityConfig.GITHUB_REPO}/{SecurityConfig.GITHUB_BRANCH}/docs/README-GOSCRIPT.md"
-            app.logger.debug(f"🔍 Attempt 3: Fetching from raw URL on configured branch: {raw_url}")
+            app.logger.debug(f"[search] Attempt 3: Fetching from raw URL on configured branch: {raw_url}")
             
             import requests as req
             resp = req.get(raw_url, timeout=10)
             
             if resp.status_code == 200:
                 readme_content = resp.text
-                app.logger.debug(f"✅ Fetched from raw URL ({len(readme_content)} bytes)")
+                app.logger.debug(f"[ok] Fetched from raw URL ({len(readme_content)} bytes)")
             else:
                 # Attempt 4: Try the 'main' branch as last resort
                 raw_url = f"https://raw.githubusercontent.com/{SecurityConfig.GITHUB_REPO}/main/docs/README-GOSCRIPT.md"
-                app.logger.debug(f"🔍 Attempt 4: Trying main branch: {raw_url}")
+                app.logger.debug(f"[search] Attempt 4: Trying main branch: {raw_url}")
                 
                 resp = req.get(raw_url, timeout=10)
                 if resp.status_code == 200:
                     readme_content = resp.text
-                    app.logger.debug(f"✅ Fetched from main branch ({len(readme_content)} bytes)")
+                    app.logger.debug(f"[ok] Fetched from main branch ({len(readme_content)} bytes)")
                 else:
-                    app.logger.warning(f"❌ All fetch attempts failed. Last status: {resp.status_code}")
+                    app.logger.warning(f"[error] All fetch attempts failed. Last status: {resp.status_code}")
         
         # If we still have nothing, return 404
         if readme_content is None:
-            app.logger.error("❌ Goscript documentation not found. Please ensure docs/README-GOSCRIPT.md exists in the repository.")
+            app.logger.error("[error] Goscript documentation not found. Please ensure docs/README-GOSCRIPT.md exists in the repository.")
             abort(404, description="Goscript documentation not found. The file docs/README-GOSCRIPT.md does not exist in the repository.")
         
         # Clean content if it's a dict (accidental JSON parsing)
         if isinstance(readme_content, dict):
-            app.logger.debug("⚠️ Content was parsed as JSON dict, extracting raw content...")
+            app.logger.debug("[warning] Content was parsed as JSON dict, extracting raw content...")
             readme_content = readme_content.get('content', '') or str(readme_content)
         
         if isinstance(readme_content, str):
-            app.logger.debug(f"📄 Processing markdown content ({len(readme_content)} characters, {readme_content.count(chr(10)) + 1} lines)")
+            app.logger.debug(f"[file] Processing markdown content ({len(readme_content)} characters, {readme_content.count(chr(10)) + 1} lines)")
         
         # Render markdown to HTML
-        app.logger.debug("🖌️ Rendering markdown to HTML...")
+        app.logger.debug("[design]️ Rendering markdown to HTML...")
         readme_html = MarkdownRenderer.render(readme_content)
-        app.logger.debug(f"✅ Markdown rendered successfully ({len(readme_html)} bytes of HTML)")
+        app.logger.debug(f"[ok] Markdown rendered successfully ({len(readme_html)} bytes of HTML)")
         
-        app.logger.info(f"📖 Serving Goscript documentation ({len(readme_content)} chars)")
+        app.logger.info(f"[docs] Serving Goscript documentation ({len(readme_content)} chars)")
         
         return render_template('goscript_doc.html',
                              readme_html=readme_html,
@@ -1763,7 +1779,7 @@ def goscript_doc():
                              user=session.get('user'))
     
     except Exception as e:
-        app.logger.error(f"❌ Goscript doc error: {type(e).__name__}: {str(e)}")
+        app.logger.error(f"[error] Goscript doc error: {type(e).__name__}: {str(e)}")
         app.logger.debug(f"Stack trace: {e.__traceback__}")
         abort(500, description=f"Error loading documentation: {str(e)}")
 
@@ -1776,12 +1792,12 @@ def goscript_doc():
 def api_package_dependencies(name):
     """Return package dependencies extracted from Manifest.toml"""
     try:
-        app.logger.debug(f"📦 Fetching dependencies for package: {name}")
+        app.logger.debug(f"[package] Fetching dependencies for package: {name}")
         
         db = safe_read_json('database/zenv_hub.json', {'packages': []})
         
         if not isinstance(db, dict):
-            app.logger.warning(f"⚠️ DB is not a dict, type: {type(db)}")
+            app.logger.warning(f"[warning] DB is not a dict, type: {type(db)}")
             db = {'packages': []}
         
         package_group = _find_package_group(
@@ -1797,16 +1813,16 @@ def api_package_dependencies(name):
         ) if package_group else None
         
         if not package:
-            app.logger.warning(f"⚠️ Package '{name}' not found in zenv_hub.json")
+            app.logger.warning(f"[warning] Package '{name}' not found in zenv_hub.json")
             return jsonify({'dependencies': [], 'dev_dependencies': []})
         
-        app.logger.debug(f"📦 Found package: {name} v{package.get('version')} (scope: {package.get('scope')})")
+        app.logger.debug(f"[package] Found package: {name} v{package.get('version')} (scope: {package.get('scope')})")
         
         # Build filename and path
         filename = f"{name}-{package['version']}-{package.get('release', 'r0')}-{package.get('arch', 'x86_64')}.tar.bool"
         pkg_path = f"packages/{package['scope']}/{name}/{filename}"
         
-        app.logger.debug(f"🔍 Looking for package archive: {pkg_path}")
+        app.logger.debug(f"[search] Looking for package archive: {pkg_path}")
         
         content = GitHubManager.read_from_github(pkg_path, default=None, binary=True)
         deps = []
@@ -1814,7 +1830,7 @@ def api_package_dependencies(name):
         dev_preinstall = {}
         
         if content:
-            app.logger.debug(f"✅ Package archive found ({len(content)} bytes), extracting Manifest.toml...")
+            app.logger.debug(f"[ok] Package archive found ({len(content)} bytes), extracting Manifest.toml...")
             
             temp_dir = tempfile.mkdtemp()
             temp_path = os.path.join(temp_dir, filename)
@@ -1830,10 +1846,10 @@ def api_package_dependencies(name):
                         member_name = member.name.lower()
                         if member_name.endswith('manifest.toml') or member_name == 'manifest.toml':
                             manifest_found = True
-                            app.logger.debug(f"📄 Found Manifest.toml at: {member.name}")
+                            app.logger.debug(f"[file] Found Manifest.toml at: {member.name}")
                             
                             manifest_content = tar.extractfile(member).read().decode('utf-8', errors='ignore')
-                            app.logger.debug(f"📄 Manifest.toml content ({len(manifest_content)} bytes):\n{manifest_content[:500]}")
+                            app.logger.debug(f"[file] Manifest.toml content ({len(manifest_content)} bytes):\n{manifest_content[:500]}")
                             
                             try:
                                 manifest_data = tomllib.loads(manifest_content)
@@ -1861,7 +1877,7 @@ def api_package_dependencies(name):
                                 # Section header
                                 if line.startswith('['):
                                     current_section = line.strip('[]').strip()
-                                    app.logger.debug(f"  📂 Section: [{current_section}]")
+                                    app.logger.debug(f"  [open] Section: [{current_section}]")
                                     continue
                                 
                                 # Parse key = value
@@ -1876,7 +1892,7 @@ def api_package_dependencies(name):
                                             'version': val,
                                             'dev': False
                                         })
-                                        app.logger.debug(f"  📦 Production dependency: {key} = {val}")
+                                        app.logger.debug(f"  [package] Production dependency: {key} = {val}")
                                     
                                     elif current_section in ('dev-dependencies', 'dev.dependencies', 'dev.dependance'):
                                         dev_deps.append({
@@ -1884,27 +1900,27 @@ def api_package_dependencies(name):
                                             'version': val,
                                             'dev': True
                                         })
-                                        app.logger.debug(f"  🛠️ Dev dependency: {key} = {val}")
+                                        app.logger.debug(f"  [tools]️ Dev dependency: {key} = {val}")
                 
                 if not manifest_found:
-                    app.logger.warning(f"⚠️ No Manifest.toml found in archive for {name}")
+                    app.logger.warning(f"[warning] No Manifest.toml found in archive for {name}")
                     # Lister le contenu de l'archive pour debug
                     with tarfile.open(temp_path, 'r:*') as tar:
-                        app.logger.debug(f"📋 Archive contents for {name}:")
+                        app.logger.debug(f"[list] Archive contents for {name}:")
                         for m in tar.getmembers()[:20]:  # 20 premiers fichiers
                             app.logger.debug(f"    {m.name}")
                 
             except tarfile.ReadError as e:
-                app.logger.warning(f"⚠️ Failed to read tar archive for {name}: {e}")
+                app.logger.warning(f"[warning] Failed to read tar archive for {name}: {e}")
             except Exception as e:
-                app.logger.error(f"❌ Error processing archive for {name}: {type(e).__name__}: {e}")
+                app.logger.error(f"[error] Error processing archive for {name}: {type(e).__name__}: {e}")
             finally:
                 shutil.rmtree(temp_dir, ignore_errors=True)
-                app.logger.debug(f"🧹 Cleaned up temp directory: {temp_dir}")
+                app.logger.debug(f"[cleanup] Cleaned up temp directory: {temp_dir}")
         else:
-            app.logger.warning(f"⚠️ Package archive not found at: {pkg_path}")
+            app.logger.warning(f"[warning] Package archive not found at: {pkg_path}")
         
-        app.logger.info(f"📊 Dependencies for {name}: {len(deps)} production, {len(dev_deps)} dev")
+        app.logger.info(f"[stats] Dependencies for {name}: {len(deps)} production, {len(dev_deps)} dev")
         
         return jsonify({
             'dependencies': deps,
@@ -1913,7 +1929,7 @@ def api_package_dependencies(name):
         })
     
     except Exception as e:
-        app.logger.error(f"❌ Dependencies API error for {name}: {type(e).__name__}: {str(e)}")
+        app.logger.error(f"[error] Dependencies API error for {name}: {type(e).__name__}: {str(e)}")
         return jsonify({'dependencies': [], 'dev_dependencies': [], 'error': str(e)})
 # ============================================================================
 # ROUTE API POUR LES REVIEWS D'UN PACKAGE
@@ -1923,18 +1939,18 @@ def api_package_dependencies(name):
 def api_package_reviews(name):
     """Return all reviews for a package"""
     try:
-        app.logger.debug(f"⭐ Fetching reviews for package: {name}")
+        app.logger.debug(f"[star] Fetching reviews for package: {name}")
         
         reviews_db = safe_read_json(f'reviews/{name}.json', {'reviews': [], 'average': 0})
         
         if not isinstance(reviews_db, dict):
-            app.logger.warning(f"⚠️ Reviews DB for {name} is not a dict, type: {type(reviews_db)}")
+            app.logger.warning(f"[warning] Reviews DB for {name} is not a dict, type: {type(reviews_db)}")
             reviews_db = {'reviews': [], 'average': 0}
         
         review_count = len(reviews_db.get('reviews', []))
         average = reviews_db.get('average', 0)
         
-        app.logger.debug(f"📊 Reviews for {name}: {review_count} reviews, average: {average}")
+        app.logger.debug(f"[stats] Reviews for {name}: {review_count} reviews, average: {average}")
         
         return jsonify({
             'reviews': reviews_db.get('reviews', []),
@@ -1943,7 +1959,7 @@ def api_package_reviews(name):
         })
     
     except Exception as e:
-        app.logger.error(f"❌ Reviews API error for {name}: {type(e).__name__}: {str(e)}")
+        app.logger.error(f"[error] Reviews API error for {name}: {type(e).__name__}: {str(e)}")
         app.logger.debug(f"Stack trace: {e.__traceback__}")
         return jsonify({'reviews': [], 'average': 0, 'count': 0, 'error': str(e)})
 
@@ -1960,35 +1976,35 @@ def api_add_review(name):
         user = g.user
         username = user.get('username', 'unknown')
         
-        app.logger.info(f"⭐ {username} is submitting a review for: {name}")
+        app.logger.info(f"[star] {username} is submitting a review for: {name}")
         
         data = request.get_json()
         
         if not data:
-            app.logger.warning(f"⚠️ No JSON data in review request for {name}")
+            app.logger.warning(f"[warning] No JSON data in review request for {name}")
             return jsonify({'error': 'No data provided'}), 400
         
         rating = data.get('rating', 0)
         comment = data.get('comment', '').strip()
         
-        app.logger.debug(f"📝 Review data - rating: {rating}, comment length: {len(comment)}")
+        app.logger.debug(f"[note] Review data - rating: {rating}, comment length: {len(comment)}")
         
         # Validate rating
         if not rating or not isinstance(rating, (int, float)) or rating < 1 or rating > 5:
-            app.logger.warning(f"⚠️ Invalid rating from {username}: {rating}")
+            app.logger.warning(f"[warning] Invalid rating from {username}: {rating}")
             return jsonify({'error': 'Rating must be between 1 and 5'}), 400
         
         rating = int(rating)
         
         # Load existing reviews
-        app.logger.debug(f"📂 Loading existing reviews for {name}...")
+        app.logger.debug(f"[open] Loading existing reviews for {name}...")
         reviews_db = safe_read_json(f'reviews/{name}.json', {'reviews': [], 'average': 0})
         
         if not isinstance(reviews_db, dict):
             reviews_db = {'reviews': [], 'average': 0}
         
         existing_reviews = reviews_db.get('reviews', [])
-        app.logger.debug(f"📊 Existing reviews: {len(existing_reviews)}")
+        app.logger.debug(f"[stats] Existing reviews: {len(existing_reviews)}")
         
         # Check if user already reviewed this package
         updated = False
@@ -2000,7 +2016,7 @@ def api_add_review(name):
                 existing_reviews[i]['comment'] = comment
                 existing_reviews[i]['updated_at'] = datetime.now().isoformat()
                 updated = True
-                app.logger.info(f"✏️ Updated existing review by {username} for {name} (rating: {old_rating} → {rating})")
+                app.logger.info(f"[edit]️ Updated existing review by {username} for {name} (rating: {old_rating} → {rating})")
                 break
         
         if not updated:
@@ -2014,7 +2030,7 @@ def api_add_review(name):
                 'updated_at': datetime.now().isoformat()
             }
             existing_reviews.append(new_review)
-            app.logger.info(f"➕ New review by {username} for {name} (rating: {rating})")
+            app.logger.info(f"[add] New review by {username} for {name} (rating: {rating})")
         
         reviews_db['reviews'] = existing_reviews
         
@@ -2023,13 +2039,13 @@ def api_add_review(name):
             total = sum(r.get('rating', 0) for r in existing_reviews)
             new_average = round(total / len(existing_reviews), 1)
             reviews_db['average'] = new_average
-            app.logger.debug(f"📊 New average rating for {name}: {new_average} ({len(existing_reviews)} reviews)")
+            app.logger.debug(f"[stats] New average rating for {name}: {new_average} ({len(existing_reviews)} reviews)")
         else:
             reviews_db['average'] = 0
-            app.logger.debug(f"📊 No reviews for {name}, average reset to 0")
+            app.logger.debug(f"[stats] No reviews for {name}, average reset to 0")
         
         # Save to GitHub
-        app.logger.debug(f"💾 Saving reviews to GitHub: reviews/{name}.json")
+        app.logger.debug(f"[save] Saving reviews to GitHub: reviews/{name}.json")
         save_success = GitHubManager.save_to_github(
             f'reviews/{name}.json',
             reviews_db,
@@ -2037,9 +2053,9 @@ def api_add_review(name):
         )
         
         if save_success:
-            app.logger.info(f"✅ Review saved successfully for {name} by {username}")
+            app.logger.info(f"[ok] Review saved successfully for {name} by {username}")
         else:
-            app.logger.error(f"❌ Failed to save review for {name} to GitHub")
+            app.logger.error(f"[error] Failed to save review for {name} to GitHub")
             return jsonify({'error': 'Failed to save review'}), 500
         
         return jsonify({
@@ -2050,7 +2066,7 @@ def api_add_review(name):
         })
     
     except Exception as e:
-        app.logger.error(f"❌ Add review error for {name} by {g.user.get('username', 'unknown') if hasattr(g, 'user') else 'unknown'}: {type(e).__name__}: {str(e)}")
+        app.logger.error(f"[error] Add review error for {name} by {g.user.get('username', 'unknown') if hasattr(g, 'user') else 'unknown'}: {type(e).__name__}: {str(e)}")
         app.logger.debug(f"Stack trace: {e.__traceback__}")
         return jsonify({'error': str(e)}), 500
 
@@ -3639,7 +3655,7 @@ def download_package(scope, name, version, release, arch):
         filename = f"{name}-{version}-{release}-{arch}.tar.bool"
         pkg_path = f"packages/{scope}/{name}/{filename}"
         
-        app.logger.info(f"📥 Download requested: {pkg_path}")
+        app.logger.info(f"[download] Download requested: {pkg_path}")
         
         # Vérifier d'abord si le package existe dans la base de données
         db = GitHubManager.read_from_github('database/zenv_hub.json', {'packages': []})
@@ -3662,7 +3678,7 @@ def download_package(scope, name, version, release, arch):
         file_content = GitHubManager.read_from_github(pkg_path, binary=True)
         
         if file_content is None:
-            app.logger.error(f"❌ Package file not found: {pkg_path}")
+            app.logger.error(f"[error] Package file not found: {pkg_path}")
             
             # Chercher des fichiers similaires pour aider l'utilisateur
             similar_files = []
@@ -3675,7 +3691,7 @@ def download_package(scope, name, version, release, arch):
                                  error=f"File {filename} not found on server",
                                  similar_files=similar_files), 404
         
-        # ✅ Incrémenter le compteur de téléchargements (version asynchrone)
+        # [ok] Incrémenter le compteur de téléchargements (version asynchrone)
         if package_found:
             try:
                 # Mise à jour asynchrone pour ne pas bloquer le téléchargement
@@ -3685,7 +3701,7 @@ def download_package(scope, name, version, release, arch):
                         package_found['downloads'] = package_found.get('downloads', 0) + 1
                         GitHubManager.save_to_github('database/zenv_hub.json', db, 
                                                     f"Increment download count for {name} v{version}")
-                        app.logger.info(f"✅ Download count incremented for {name}")
+                        app.logger.info(f"[ok] Download count incremented for {name}")
                     except Exception as e:
                         app.logger.error(f"Failed to increment download count: {e}")
                 
@@ -3697,8 +3713,8 @@ def download_package(scope, name, version, release, arch):
             except Exception as e:
                 app.logger.error(f"Failed to start download counter thread: {e}")
         
-        # 📊 Statistiques de téléchargement (optionnel)
-        app.logger.info(f"✅ Download successful: {filename} ({len(file_content)} bytes)")
+        # [stats] Statistiques de téléchargement (optionnel)
+        app.logger.info(f"[ok] Download successful: {filename} ({len(file_content)} bytes)")
         
         # Envoyer le fichier
         response = make_response(file_content)
@@ -3710,7 +3726,7 @@ def download_package(scope, name, version, release, arch):
         return response
         
     except Exception as e:
-        app.logger.error(f"🔥 Download error: {str(e)}")
+        app.logger.error(f"[hot] Download error: {str(e)}")
         flash(f'Error downloading package: {str(e)}', 'error')
         
         # En cas d'erreur, essayer de récupérer les infos du package pour afficher une page
@@ -4290,7 +4306,7 @@ def forum_new():
             
             if GitHubManager.save_to_github('forum/topics.json', forum_db, 
                                            f"New topic: {title}"):
-                flash('Topic created successfully! 🎉', 'success')
+                flash('Topic created successfully! [success]', 'success')
                 return redirect(f'/forum/topic/{slug}')
             else:
                 flash('Failed to create topic. Please try again.', 'error')
@@ -4654,16 +4670,16 @@ def init_forum():
                     'title': 'Welcome to Zarch Hub Forum!',
                     'author': 'zarch-team',
                     'category': 'general',
-                    'content': """# Welcome to the Zarch Hub Forum! 🎉
+                    'content': """# Welcome to the Zarch Hub Forum! [success]
 
 This is the official community forum for **Goscript** and **Golem**.
 
 ## What you can do here:
-- 💬 Discuss Goscript language features
-- 📦 Share your packages and get feedback
-- 🆘 Ask for help with Golem
-- 🎯 Showcase your projects
-- 💡 Suggest improvements
+- [comment] Discuss Goscript language features
+- [package] Share your packages and get feedback
+- [help] Ask for help with Golem
+- [goal] Showcase your projects
+- [tip] Suggest improvements
 
 ## Rules:
 1. Be respectful and kind
@@ -4672,7 +4688,7 @@ This is the official community forum for **Goscript** and **Golem**.
 4. Use appropriate categories
 5. Mark solutions when your question is answered
 
-Happy coding! 🚀""",
+Happy coding! [launch]""",
                     'tags': ['welcome', 'community', 'rules'],
                     'views': 42,
                     'reply_count': 1,
@@ -4690,7 +4706,7 @@ Happy coding! 🚀""",
                     'title': 'Goscript v2.0 Released - What\'s New',
                     'author': 'gopu-inc',
                     'category': 'goscript',
-                    'content': """# Goscript v2.0 is here! 🚀
+                    'content': """# Goscript v2.0 is here! [launch]
 
 We're excited to announce the release of Goscript v2.0!
 
@@ -4735,7 +4751,7 @@ We're excited to announce the release of Goscript v2.0!
                     'id': str(uuid.uuid4()),
                     'topic_slug': 'welcome-to-zarch-hub-forum',
                     'author': 'gopu-inc',
-                    'content': 'Welcome everyone! Feel free to introduce yourself in this topic. We\'re excited to have you here! 🎉',
+                    'content': 'Welcome everyone! Feel free to introduce yourself in this topic. We\'re excited to have you here! [success]',
                     'likes': 5,
                     'liked_by': ['zarch-team'],
                     'is_solution': False,
@@ -5048,6 +5064,54 @@ def settings_security():
     user = g.user
     return render_template('settings/security.html', user=user)
 
+
+@app.route('/settings/golem-token', methods=['GET', 'POST'])
+@token_required
+def settings_golem_token():
+    """Create or revoke the user's long-lived Golem personal token."""
+    username = g.user.get('username', '')
+    user = g.user
+    issued_token = None
+    csrf_token = session.get('golem_token_csrf')
+    if not isinstance(csrf_token, str):
+        csrf_token = secrets.token_urlsafe(32)
+        session['golem_token_csrf'] = csrf_token
+    if request.method == 'POST':
+        submitted_csrf = request.form.get('csrf_token', '')
+        if not hmac.compare_digest(csrf_token, submitted_csrf):
+            abort(400, description='Invalid CSRF token.')
+        csrf_token = secrets.token_urlsafe(32)
+        session['golem_token_csrf'] = csrf_token
+        action = request.form.get('action', 'create')
+        if action == 'revoke':
+            if SecurityUtils.revoke_personal_tokens_for_user(username):
+                flash('All Golem tokens for this account were revoked.', 'success')
+            else:
+                flash('The Golem tokens could not be revoked right now.', 'error')
+        else:
+            db = GitHubManager.read_from_github('database/users.json', {'users': []})
+            if not isinstance(db, dict):
+                db = {'users': []}
+            account = next((entry for entry in db.get('users', []) if isinstance(entry, dict) and entry.get('username') == username), None)
+            password = request.form.get('password', '')
+            if not account or not SecurityUtils.check_password(password, account.get('password', '')):
+                flash('Enter your current password to create a Golem token.', 'error')
+            else:
+                try:
+                    issued_token = SecurityUtils.generate_personal_token(username, account.get('role', 'user'))
+                    flash('Token created. Copy it now because it is shown only once.', 'success')
+                except Exception:
+                    app.logger.exception('Could not create Golem token for %s', username)
+                    flash('The Golem token could not be created right now.', 'error')
+    response = make_response(render_template(
+        'settings/golem_token.html',
+        user=user,
+        issued_token=issued_token,
+        csrf_token=csrf_token,
+    ))
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
 @app.route('/settings/notifications', methods=['GET', 'POST'])
 @token_required
 def settings_notifications():
@@ -5281,14 +5345,14 @@ def init_storage():
 if __name__ == '__main__':
     init_storage()
     init_forum()
-    print("🚀 Zarch Server v5.2 Started")
+    print("[launch] Zarch Server v5.2 Started")
     print("=" * 50)
-    print(f"📦 GitHub Repo: {SecurityConfig.GITHUB_REPO}")
-    print(f"🔒 Session timeout: {SecurityConfig.SESSION_TIMEOUT}s")
-    print(f"🔑 Token expiry: {SecurityConfig.TOKEN_EXPIRY}s")
-    print(f"📁 Max upload: {SecurityConfig.MAX_CONTENT_LENGTH // (1024*1024)}MB")
-    print(f"🌐 API version: /v5.2/")
-    print(f"🔗 http://localhost:10000")
+    print(f"[package] GitHub Repo: {SecurityConfig.GITHUB_REPO}")
+    print(f"[lock] Session timeout: {SecurityConfig.SESSION_TIMEOUT}s")
+    print(f"[key] Token expiry: {SecurityConfig.TOKEN_EXPIRY}s")
+    print(f"[folder] Max upload: {SecurityConfig.MAX_CONTENT_LENGTH // (1024*1024)}MB")
+    print(f"[web] API version: /v5.2/")
+    print(f"[link] http://localhost:10000")
     print("=" * 50)
     
     app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 10000)), debug=True)

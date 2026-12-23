@@ -380,11 +380,11 @@
                     <button type="button" onclick="insertFormat('*', '*')" title="Italic"><em>I</em></button>
                     <button type="button" onclick="insertFormat('`', '`')" title="Inline Code">&lt;/&gt;</button>
                     <button type="button" onclick="insertFormat('\n```goscript\n', '\n```\n')" title="Code Block">{ }</button>
-                    <button type="button" onclick="insertFormat('> ', '')" title="Quote">❝</button>
-                    <button type="button" onclick="insertFormat('[text](', ')')" title="Link">🔗</button>
+                    <button type="button" onclick="insertFormat('> ', '')" title="Quote"><i class="fas fa-quote-left" aria-hidden="true"></i></button>
+                    <button type="button" onclick="insertFormat('[text](', ')')" title="Link"><i class="fas fa-link" aria-hidden="true"></i></button>
                     <button type="button" onclick="insertFormat('- ', '')" title="List">≡</button>
                     <button type="button" onclick="insertFormat('1. ', '')" title="Numbered List">1.</button>
-                    <button type="button" onclick="togglePreview()" title="Preview" style="margin-left: auto;">👁 Preview</button>
+                    <button type="button" onclick="togglePreview()" title="Preview" style="margin-left: auto;"><i class="fas fa-eye" aria-hidden="true"></i> Preview</button>
                 </div>
                 <textarea id="content" name="content" class="form-textarea" 
                           placeholder="Write your topic content here... Markdown is supported.
@@ -404,7 +404,7 @@ Describe what you've already attempted.
                 
                 <!-- Preview -->
                 <div class="preview-box" id="previewBox">
-                    <h3>📄 Preview</h3>
+                    <h3><i class="fas fa-file-lines" aria-hidden="true"></i> Preview</h3>
                     <p id="previewStatus" role="status" aria-live="polite"></p>
                     <div id="previewContent"></div>
                 </div>

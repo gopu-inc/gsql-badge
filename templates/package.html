@@ -756,7 +756,7 @@ TABS
         fetch('/api/v1/package/{{ package.name }}/rating')
             .then(r => r.json())
             .then(data => {
-                const display = data.average > 0 ? '⭐ ' + data.average.toFixed(1) : '--';
+                const display = data.average > 0 ? '<i class="fas fa-star" aria-hidden="true"></i> ' + data.average.toFixed(1) : '--';
                 document.getElementById('sidebarRating').textContent = data.average > 0 ? data.average.toFixed(1) : '--';
             })
             .catch(() => {
@@ -885,7 +885,7 @@ TABS
             const percent = Math.round((distribution[i] / max) * 100);
             barsHtml += `
             <div class="review-bar-row">
-                <span class="review-bar-label">${5 - i}★</span>
+                <span class="review-bar-label">${5 - i}<i class="fas fa-star" aria-hidden="true"></i></span>
                 <div class="review-bar"><div class="review-bar-fill" data-width="${percent}" style="width: 0%;"></div></div>
                 <span class="review-bar-count">${distribution[i]}</span>
             </div>`;
@@ -988,7 +988,7 @@ TABS
         .then(r => r.json())
         .then(data => {
             if (data.success) {
-                showToast('Review submitted! Thank you! 🎉', 'success');
+                showToast('Review submitted! Thank you! <i class="fas fa-circle-check" aria-hidden="true"></i>', 'success');
                 loadReviews();
             } else {
                 showToast(data.error || 'Failed to submit review', 'error');

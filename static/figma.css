@@ -68,6 +68,8 @@ code, pre, .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regu
 .navbar-content { max-width: 1240px; padding: 0 20px; }
 .navbar-brand { color: var(--ui-text); font-family: 'IBM Plex Sans', Inter, sans-serif; font-size: 1.08rem; font-weight: 700; letter-spacing: -.02em; }
 .navbar-brand img, .navbar-brand .brand-icon { width: 34px; height: 34px; border: 1px solid var(--ui-border-strong); border-radius: 10px; }
+.navbar-brand img, .footer-brand img, .auth-logo img, .hero-image img { object-fit: cover; aspect-ratio: 1; border-radius: 50%; }
+.navbar-brand img { border-radius: 50%; }
 .navbar-links a { min-height: 44px; color: var(--ui-text-muted); border-radius: var(--ui-radius-sm); font-size: .86rem; }
 .navbar-links a:hover, .navbar-links a.active { color: var(--ui-text); background: rgba(34, 197, 94, .14); }
 .navbar-links a.active { box-shadow: inset 0 -2px 0 var(--ui-accent); }

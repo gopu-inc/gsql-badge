@@ -272,7 +272,7 @@
             for (let i = 0; i < 5; i++) {
                 html += `
                 <div class="review-bar-row">
-                    <span class="review-bar-label">${5 - i}★</span>
+                    <span class="review-bar-label">${5 - i}<i class="fas fa-star" aria-hidden="true"></i></span>
                     <div class="review-bar"><div class="review-bar-fill" style="width: ${Math.round(distribution[i]/max*100)}%;"></div></div>
                     <span class="review-bar-count">${distribution[i]}</span>
                 </div>`;

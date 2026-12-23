@@ -2,7 +2,7 @@
 
 {% block head_extra %}
 <meta property="og:title" content="Upload Package - Zarch Hub">
-<meta property="og:description" content="Publish your package on Zarch Hub. Upload .tar.bool files for APKM, APSM, and BOOL.">
+<meta property="og:description" content="Publish your package on Zarch Hub. Upload .tar.bool files for Golem and Goscript.">
 <meta property="og:url" content="https://gsql-badge.onrender.com/upload">
 <meta name="description" content="Upload and publish packages on Zarch Hub. Supports .tar.bool format.">
 <meta name="robots" content="noindex, nofollow">
@@ -521,7 +521,7 @@
 
             if (response.ok && data.success) {
                 progressFill.style.width = '100%';
-                showToast('Package published successfully! 🎉', 'success');
+                showToast('Package published successfully! <i class="fas fa-circle-check" aria-hidden="true"></i>', 'success');
                 
                 setTimeout(() => {
                     window.location.href = `/package/${data.package.name}`;

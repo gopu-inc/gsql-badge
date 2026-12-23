@@ -632,7 +632,7 @@ HERO
                 </div>
             </div>
             <div class="hero-image">
-                <img src="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png" 
+                <img src="{{ url_for('static', filename='zarch-mark.svg') }}"
                      alt="Zarch Hub Logo"
                      loading="eager"
                      onerror="this.style.display='none';">
@@ -706,22 +706,22 @@ STATS
     <div class="container">
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-icon">📦</div>
+                <div class="stat-icon"><i class="fas fa-box-open" aria-hidden="true"></i></div>
                 <div class="stat-value" data-count="{{ total_packages }}">{{ total_packages }}</div>
                 <div class="stat-label">Total Packages</div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon">⬇️</div>
+                <div class="stat-icon"><i class="fas fa-download" aria-hidden="true"></i></div>
                 <div class="stat-value" data-count="{{ total_downloads }}">{{ total_downloads }}</div>
                 <div class="stat-label">Total Downloads</div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon">👨‍💻</div>
+                <div class="stat-icon"><i class="fas fa-user" aria-hidden="true"></i>‍<i class="fas fa-laptop" aria-hidden="true"></i></div>
                 <div class="stat-value" data-count="{{ total_authors }}">{{ total_authors }}</div>
                 <div class="stat-label">Authors</div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon">💬</div>
+                <div class="stat-icon"><i class="fas fa-comment" aria-hidden="true"></i></div>
                 <div class="stat-value">Forum</div>
                 <div class="stat-label">Community</div>
             </div>
@@ -782,7 +782,7 @@ COMMUNITY CTA
 <section class="community-cta">
     <div class="container">
         <div class="community-card">
-            <h2>🎙️ Join the Conversation</h2>
+            <h2><i class="fas fa-microphone" aria-hidden="true"></i> Join the Conversation</h2>
             <p>
                 Connect with Goscript developers, share your projects, 
                 ask questions, and help shape the future of the Zarch ecosystem.
@@ -833,7 +833,7 @@ COMMUNITY CTA
         const command = 'curl -fsSL https://raw.githubusercontent.com/gopu-inc/goscript/refs/heads/main/install.sh | sh';
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(command).then(() => {
-                showToast('Install command copied to clipboard! 🚀', 'success');
+                showToast('Install command copied to clipboard! <i class="fas fa-rocket" aria-hidden="true"></i>', 'success');
             }).catch(() => {
                 showToast('Failed to copy. Please try manually.', 'error');
             });
@@ -847,7 +847,7 @@ COMMUNITY CTA
             textarea.select();
             try {
                 document.execCommand('copy');
-                showToast('Install command copied! 🚀', 'success');
+                showToast('Install command copied! <i class="fas fa-rocket" aria-hidden="true"></i>', 'success');
             } catch (err) {
                 showToast('Failed to copy', 'error');
             }

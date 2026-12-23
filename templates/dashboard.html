@@ -466,23 +466,23 @@ DASHBOARD CONTENT
         <!-- Stats -->
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-icon">📦</div>
+                <div class="stat-icon"><i class="fas fa-box-open" aria-hidden="true"></i></div>
                 <div class="stat-value">{{ stats.packages }}</div>
                 <div class="stat-label">Your Packages</div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon">⬇️</div>
+                <div class="stat-icon"><i class="fas fa-download" aria-hidden="true"></i></div>
                 <div class="stat-value">{{ stats.downloads }}</div>
                 <div class="stat-label">Total Downloads</div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon">⭐</div>
+                <div class="stat-icon"><i class="fas fa-star" aria-hidden="true"></i></div>
                 <div class="stat-value" id="avg-rating">--</div>
                 <div class="stat-label">Avg Rating</div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon">🔐</div>
-                <div class="stat-value">{{ user.get('discord_id', '') and '✓' or '—' }}</div>
+                <div class="stat-icon"><i class="fas fa-lock" aria-hidden="true"></i></div>
+                <div class="stat-value">{{ user.get('discord_id', '') and '<i class="fas fa-check" aria-hidden="true"></i>' or '—' }}</div>
                 <div class="stat-label">Discord Linked</div>
             </div>
         </div>

@@ -15,16 +15,16 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Zarch Hub">
     <meta property="og:locale" content="en_US">
-    <meta property="og:image" content="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png">
+    <meta property="og:image" content="{{ url_for('static', filename='zarch-mark.svg') }}">
     <meta property="og:image:width" content="512">
     <meta property="og:image:height" content="512">
-    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:type" content="image/svg+xml">
     <meta property="og:image:alt" content="Zarch Hub Logo">
     
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@zarchhub">
-    <meta name="twitter:image" content="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png">
+    <meta name="twitter:image" content="{{ url_for('static', filename='zarch-mark.svg') }}">
     
     <!-- Block pour les pages filles -->
     {% block head_extra %}{% endblock %}
@@ -41,17 +41,16 @@
     <!-- ================================================================
     FONT AWESOME
     ================================================================ -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='markdown.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='identity.css') }}">
     
     <!-- ================================================================
     FAVICON / APP ICONS
     ================================================================ -->
-    <link rel="icon" type="image/png" sizes="32x32" href="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png">
-    <link rel="mask-icon" href="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png" color="#0b1117">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='zarch-mark.svg') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='zarch-mark.svg') }}">
+    <link rel="mask-icon" href="{{ url_for('static', filename='zarch-mark.svg') }}" color="#0b1117">
     
     <style>
         /* ============================================================
@@ -715,7 +714,7 @@
     <nav class="navbar" id="navbar">
         <div class="navbar-content">
             <a href="/" class="navbar-brand">
-                <img src="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png" 
+                <img src="{{ url_for('static', filename='zarch-mark.svg') }}"
                      alt="Zarch Hub" 
                      width="36" 
                      height="36"
@@ -779,11 +778,11 @@
         <div class="footer-content">
             <div>
                 <div class="footer-brand">
-                    <img src="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png" alt="Zarch Hub" width="40" height="40">
+                    <img src="{{ url_for('static', filename='zarch-mark.svg') }}" alt="Zarch Hub" width="40" height="40">
                     <span>Zarch Hub</span>
                 </div>
                 <p class="footer-description">
-                    The official package registry for APKM, APSM, and BOOL. 
+                    The official package registry for Golem and Goscript.
                     Discover, publish, and manage packages for the Zarch ecosystem.
                 </p>
                 <p style="color: var(--text-tertiary); font-size: 0.8rem;">

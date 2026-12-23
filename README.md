@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png" alt="Zarch Hub Logo" width="200"/>
 
-  # 🚀 Zarch Hub
+  # [launch] Zarch Hub
   
   ### The Ultimate APKM Package Registry
   
@@ -16,34 +16,34 @@
 
 ---
 
-## 📋 Table of Contents
+## [list] Table of Contents
 
-- [✨ Overview](#-overview)
-- [🌟 Key Features](#-key-features)
-- [🏗️ Architecture](#️-architecture)
-- [🚀 Quick Start](#-quick-start)
-- [📡 API Reference](#-api-reference)
-- [🔒 Security](#-security)
-- [💻 Tech Stack](#-tech-stack)
-- [📊 Live Demo](#-live-demo)
-- [🤝 Community](#-community)
-- [📄 License](#-license)
+- [[sparkles] Overview](#-overview)
+- [[star] Key Features](#-key-features)
+- [[build]️ Architecture](#️-architecture)
+- [[launch] Quick Start](#-quick-start)
+- [[network] API Reference](#-api-reference)
+- [[lock] Security](#-security)
+- [[computer] Tech Stack](#-tech-stack)
+- [[stats] Live Demo](#-live-demo)
+- [[community] Community](#-community)
+- [[file] License](#-license)
 
 ---
 
-## ✨ Overview
+## [sparkles] Overview
 
 **Zarch Hub** is a modern, secure, and production-ready package registry server built specifically for the **APKM (Alpine Package Manager)** ecosystem. It serves as the central repository for discovering, sharing, and managing Alpine Linux packages with enterprise-grade security and developer-friendly workflows.
 
-> 🔗 **Live Demo:** [https://gsql-badge.onrender.com](https://gsql-badge.onrender.com)
+> [link] **Live Demo:** [https://gsql-badge.onrender.com](https://gsql-badge.onrender.com)
 > 
-> 📦 **Client Tools:** [gopu-inc/apkm-gest](https://github.com/gopu-inc/apkm-gest)
+> [package] **Client Tools:** [gopu-inc/apkm-gest](https://github.com/gopu-inc/apkm-gest)
 
 ---
 
-## 🌟 Key Features
+## [star] Key Features
 
-### 🔐 **Enterprise-Grade Security**
+### [lock] **Enterprise-Grade Security**
 | Feature | Description |
 |---------|-------------|
 | **AES-256 Encryption** | All sensitive data encrypted with Fernet |
@@ -53,21 +53,21 @@
 | **Security Headers** | CSP, HSTS, X-Frame-Options |
 | **XSS Prevention** | Bleach HTML sanitization |
 
-### 📦 **Package Management**
+### [package] **Package Management**
 - Upload/download `.tar.bool` packages (up to 100MB)
 - Automatic README.md extraction and Markdown rendering
 - SHA256 checksum verification
 - Version tracking and release management
 - Public/private package scopes
 
-### 🚀 **Developer Experience**
+### [launch] **Developer Experience**
 - RESTful API with versioning (`/v5.2/`)
 - Comprehensive API documentation
 - Real-time search with filters
 - Web dashboard for package management
 - Discord community integration
 
-### 🌐 **GitHub Integration**
+### [web] **GitHub Integration**
 - All data stored in GitHub repositories
 - No local database required
 - Transparent and auditable storage
@@ -75,7 +75,7 @@
 
 ---
 
-## 🏗️ Architecture
+## [build]️ Architecture
 
 ```mermaid
 graph TB
@@ -97,7 +97,7 @@ graph TB
 ```
 ---
 
-### 🚀 Quick Start
+### [launch] Quick Start
 
 **Prerequisites**
 
@@ -176,11 +176,11 @@ https://render.com/images/deploy-to-render-button.svg
 
 ---
 
-**📡 API Reference**
+**[network] API Reference**
 
 All API endpoints are prefixed with /v5.2/
 
-**🔐 Authentication Endpoints**
+**[lock] Authentication Endpoints**
 
 Method Endpoint Description
 POST /auth/register Create a new account
@@ -208,7 +208,7 @@ POST /v5.2/auth/login
 }
 ```
 
-### 📦 Package Endpoints
+### [package] Package Endpoints
 
 Method Endpoint Description
 GET /package/search?q={query} Search packages
@@ -246,7 +246,7 @@ curl -L -o apkm.tar.bool \
   https://gsql-badge.onrender.com/package/download/public/apkm/2.0.0
 ```
 
-## 📊 Response Examples
+## [stats] Response Examples
 
 **Success Response (200)**
 
@@ -286,7 +286,7 @@ curl -L -o apkm.tar.bool \
 }
 ```
 
-**⚠️ Error Codes**
+**[warning] Error Codes**
 
 Code Description
 400 Bad Request - Missing or invalid fields
@@ -297,9 +297,9 @@ Code Description
 
 ---
 
-### 🔒 Security
+### [lock] Security
 
-**🔐 Security Features**
+**[lock] Security Features**
 
 Feature Implementation
 Encryption Fernet (AES-128) for cookies & sensitive data
@@ -310,7 +310,7 @@ Sanitization Bleach for HTML/Markdown cleaning
 Rate Limiting 100 requests/minute per IP
 Session Management HTTPOnly, Secure, SameSite cookies
 
-**🔑 Token Security**
+**[key] Token Security**
 
 ```python
 # JWT Token Structure
@@ -322,7 +322,7 @@ Session Management HTTPOnly, Secure, SameSite cookies
 }
 ```
 
-### 🛡️ Security Headers
+### [shield]️ Security Headers
 
 ```http
 Strict-Transport-Security: max-age=31536000; includeSubDomains
@@ -334,7 +334,7 @@ Content-Security-Policy: default-src 'self' https:
 
 ---
 
-### 💻 Tech Stack
+### [computer] Tech Stack
 
 Category Technology Version
 Backend Framework Flask 3.0+
@@ -349,25 +349,25 @@ Deployment Render / Docker -
 
 ---
 
-### 📊 Live Demo
+### [stats] Live Demo
 
-**🌐 Production Instance**
-
-```
-🔗 URL: https://gsql-badge.onrender.com
-📡 API: https://gsql-badge.onrender.com/v5.2
-📊 Status: ✅ Online
-📦 Uptime: 99.9%
-```
-
-**🧪 Test Credentials**
+**[web] Production Instance**
 
 ```
-👤 Username: mauricio
-🔑 Password: Test123!
+[link] URL: https://gsql-badge.onrender.com
+[network] API: https://gsql-badge.onrender.com/v5.2
+[stats] Status: [ok] Online
+[package] Uptime: 99.9%
 ```
 
-**📈 Current Stats**
+**[test] Test Credentials**
+
+```
+[user] Username: mauricio
+[key] Password: Test123!
+```
+
+**[chart] Current Stats**
 ```mairmed
 https://img.shields.io/badge/Packages-50+-8B5CF6?style=flat-square
 https://img.shields.io/badge/Downloads-1.2k+-10B981?style=flat-square
@@ -375,9 +375,9 @@ https://img.shields.io/badge/Contributors-5-3B82F6?style=flat-square
 ```
 ---
 
-### 🤝 Community
+### [community] Community
 
-**🌟 Join Our Discord!**
+**[star] Join Our Discord!**
 
 [discord](https://discordapp.com/api/guilds/123456789/widget.png?style=banner2)
 
@@ -393,7 +393,7 @@ https://img.shields.io/badge/Contributors-5-3B82F6?style=flat-square
   </a>
 </div>
 
-### 📢 Stay Updated
+### [announcement] Stay Updated
 
 **· Discord: Join our server for real-time updates**
 **· GitHub: Watch the repo for releases**
@@ -401,7 +401,7 @@ https://img.shields.io/badge/Contributors-5-3B82F6?style=flat-square
 
 ---
 
-### 📄 License
+### [file] License
 
 <div align="center">
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge&logo=open-source-initiative&logoColor=white" alt="MIT License"/>
@@ -429,7 +429,7 @@ copies or substantial portions of the Software.
 <div align="center">
   <img src="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/image-3.png" alt="Zarch Hub" width="100"/>
   
-> Built with ❤️ for the APKM community
+> Built with [heart]️ for the APKM community
 
 Website • Documentation • GitHub • Discord
 

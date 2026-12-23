@@ -549,7 +549,7 @@ REGISTER PAGE
         <div class="auth-card">
             <!-- Logo -->
             <div class="auth-logo">
-                <img src="https://raw.githubusercontent.com/gopu-inc/apkm-gest/main/images/icon.png" 
+                <img src="{{ url_for('static', filename='zarch-mark.svg') }}"
                      alt="Zarch Hub Logo"
                      onerror="this.style.display='none';">
                 <h2>Create Account</h2>
@@ -789,7 +789,7 @@ REGISTER PAGE
             isPasswordValid = checks.length && checks.uppercase && checks.lowercase && checks.number;
         } else {
             strengthClass = 'strong';
-            strengthLabel = 'Strong - Perfect! 🔒';
+            strengthLabel = 'Strong - Perfect! <i class="fas fa-lock" aria-hidden="true"></i>';
             isPasswordValid = checks.length && checks.uppercase && checks.lowercase && checks.number;
         }
 
@@ -890,7 +890,7 @@ REGISTER PAGE
 
                 if (response.ok && data.success) {
                     // Registration successful
-                    showToast('Account created successfully! Welcome aboard! 🎉', 'success');
+                    showToast('Account created successfully! Welcome aboard! <i class="fas fa-circle-check" aria-hidden="true"></i>', 'success');
                     
                     setTimeout(() => {
                         window.location.href = '/dashboard';

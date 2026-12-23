@@ -100,7 +100,7 @@ function initTooltips() {
 function initCopyButtons() {
     document.querySelectorAll('.btn-copy').forEach(button => {
         button.addEventListener('click', function() {
-            const command = this.dataset.command || 'apkm install ' + window.location.pathname.split('/').pop();
+            const command = this.dataset.command || 'golem install ' + window.location.pathname.split('/').pop();
             copyToClipboard(command);
             
             // Show success feedback

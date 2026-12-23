@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">Zarch Hub</title>
+  <desc id="desc">Rounded green Z mark on a midnight blue circle</desc>
+  <circle cx="32" cy="32" r="30" fill="#111c31" stroke="#334155" stroke-width="2"/>
+  <path d="M18 20h28v7L29 43h17v7H18v-7l17-16H18z" fill="#4ade80"/>
+</svg>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block og_title %}Zarch Hub - Home{% endblock %}
-{% block og_description %}The ultimate package registry for APKM - Alpine Package Manager{% endblock %}
+{% block og_description %}The ultimate package registry for Golem and Goscript{% endblock %}
 
 {% block title %}Home - Zarch Hub{% endblock %}
 
@@ -9,13 +9,13 @@
 <!-- Hero Section -->
 <div class="hero-section" data-aos="fade-up">
     <div class="hero-content">
-        <span class="hero-badge">🚀 Now in Beta</span>
+        <span class="hero-badge"><i class="fas fa-rocket" aria-hidden="true"></i> Now in Beta</span>
         <h1>
             <i class="fas fa-cubes"></i>
             Zarch <span class="gradient-text">Hub</span>
         </h1>
         <p class="hero-description">
-            The ultimate package registry for APKM - Alpine Package Manager
+            The ultimate package registry for Golem and Goscript
         </p>
         
         <div class="hero-stats">
@@ -82,7 +82,7 @@
                 <i class="fas fa-code-branch"></i>
             </div>
             <h3>Easy Publishing</h3>
-            <p>Publish with a single command using APSM</p>
+            <p>Publish with a single command using Golem</p>
         </div>
         
         <div class="feature-card" data-aos="fade-up" data-aos-delay="400">
@@ -122,7 +122,7 @@
                 <h3>Create an Account</h3>
                 <p>Sign up for free and get your API token</p>
                 <div class="step-demo">
-                    <code>apsm auth your_token</code>
+                    <code>golem oauth login</code>
                 </div>
             </div>
         </div>
@@ -131,9 +131,9 @@
             <div class="step-number">2</div>
             <div class="step-content">
                 <h3>Build Your Package</h3>
-                <p>Create an APKMBUILD file and build with BOOL</p>
+                <p>Create a Manifest.toml file and build with Golem</p>
                 <div class="step-demo">
-                    <code>bool --build</code>
+                    <code>golem build</code>
                 </div>
             </div>
         </div>
@@ -144,7 +144,7 @@
                 <h3>Publish to Zarch Hub</h3>
                 <p>Share your package with the community</p>
                 <div class="step-demo">
-                    <code>apsm push package.tar.bool</code>
+                    <code>golem publish</code>
                 </div>
             </div>
         </div>

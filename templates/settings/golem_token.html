@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block head_extra %}
+<meta name="robots" content="noindex, nofollow">
+{% endblock %}
+
+{% block title %}Golem token - Zarch Hub{% endblock %}
+
+{% block extra_css %}
+<style>
+    .token-page { padding: 2rem 0 4rem; }
+    .token-shell { width: min(760px, calc(100% - 2rem)); margin: 0 auto; }
+    .token-card {
+        padding: 2rem;
+        border: 1px solid var(--ui-border, var(--border-color));
+        border-radius: var(--ui-radius-lg, var(--radius-lg));
+        background: var(--ui-surface, var(--bg-card));
+    }
+    .token-card h2 { margin: 0 0 .5rem; }
+    .token-card p { max-width: 66ch; }
+    .token-form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+    .token-form label { display: grid; gap: .45rem; font-weight: 600; }
+    .token-form input { width: 100%; padding: .75rem .9rem; }
+    .token-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+    .token-output { display: grid; gap: .75rem; margin-top: 1.5rem; padding: 1rem; border: 1px solid rgba(34,197,94,.4); border-radius: var(--ui-radius-md, var(--radius-md)); background: rgba(34,197,94,.08); }
+    .token-output code { display: block; overflow-wrap: anywhere; color: var(--ui-text, var(--text-primary)); }
+    .token-copy { min-height: 44px; }
+    .token-danger { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--ui-border, var(--border-color)); }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-key" aria-hidden="true"></i> Golem token</h1>
+    </div>
+</section>
+
+<main class="token-page">
+    <div class="token-shell">
+        <section class="token-card" aria-labelledby="token-title">
+            <h2 id="token-title">Connect the Golem CLI</h2>
+            <p>Create a long-lived personal token for package publishing and private package downloads. The registry stores only a hash, and the raw token is shown once.</p>
+            <p>After copying it, run <code>golem oauth login</code> in your terminal and paste the token when prompted.</p>
+
+            <form class="token-form" method="POST" action="/settings/golem-token">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label for="golem-password">Current password</label>
+                <input id="golem-password" name="password" type="password" autocomplete="current-password" required>
+                <div class="token-actions">
+                    <button class="btn btn-primary" type="submit" name="action" value="create"><i class="fas fa-plus" aria-hidden="true"></i> Create token</button>
+                    <a class="btn btn-outline" href="/settings">Back to settings</a>
+                </div>
+            </form>
+
+            {% if issued_token %}
+            <div class="token-output" role="status" aria-live="polite">
+                <strong>Copy this token now</strong>
+                <code id="golem-token-value">{{ issued_token }}</code>
+                <button class="btn btn-outline token-copy" type="button" data-copy-target="golem-token-value"><i class="fas fa-copy" aria-hidden="true"></i> Copy token</button>
+            </div>
+            {% endif %}
+
+            <div class="token-danger">
+                <h3>Revoke tokens</h3>
+                <p>This immediately disables every Golem personal token for this account.</p>
+                <form method="POST" action="/settings/golem-token">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn btn-outline" type="submit" name="action" value="revoke"><i class="fas fa-ban" aria-hidden="true"></i> Revoke all Golem tokens</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('[data-copy-target]').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const target = document.getElementById(button.dataset.copyTarget);
+        if (!target) return;
+        try {
+            await navigator.clipboard.writeText(target.textContent.trim());
+            button.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Copied';
+        } catch (error) {
+            button.textContent = 'Copy unavailable';
+        }
+    });
+});
+</script>
+{% endblock %}

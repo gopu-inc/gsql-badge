@@ -215,7 +215,7 @@
     }
 
     .reply-card.solution::before {
-        content: '✔ Solution';
+        content: '<i class="fas fa-check" aria-hidden="true"></i> Solution';
         display: inline-block;
         background: rgba(63, 185, 80, 0.15);
         color: var(--accent-green);
@@ -539,10 +539,10 @@
                 <h1 class="topic-header-title">
                     {{ topic.title }}
                     {% if topic.pinned %}
-                    <span class="topic-badge pinned" style="font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 20px; background: rgba(210,153,29,0.15); color: var(--accent-orange);">📌 Pinned</span>
+                    <span class="topic-badge pinned" style="font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 20px; background: rgba(210,153,29,0.15); color: var(--accent-orange);"><i class="fas fa-thumbtack" aria-hidden="true"></i> Pinned</span>
                     {% endif %}
                     {% if topic.solved %}
-                    <span class="topic-badge solved" style="font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 20px; background: rgba(63,185,80,0.15); color: var(--accent-green);">✅ Solved</span>
+                    <span class="topic-badge solved" style="font-size: 0.65rem; padding: 0.15rem 0.5rem; border-radius: 20px; background: rgba(63,185,80,0.15); color: var(--accent-green);"><i class="fas fa-circle-check" aria-hidden="true"></i> Solved</span>
                     {% endif %}
                 </h1>
                 <div class="topic-header-meta">
@@ -645,8 +645,8 @@
                 <button type="button" onclick="insertFormatting('*', '*')" title="Italic"><em>I</em></button>
                 <button type="button" onclick="insertFormatting('`', '`')" title="Code">&lt;/&gt;</button>
                 <button type="button" onclick="insertFormatting('\n```goscript\n', '\n```')" title="Code Block">{ }</button>
-                <button type="button" onclick="insertFormatting('> ', '')" title="Quote">❝</button>
-                <button type="button" onclick="insertFormatting('[', '](url)')" title="Link">🔗</button>
+                <button type="button" onclick="insertFormatting('> ', '')" title="Quote"><i class="fas fa-quote-left" aria-hidden="true"></i></button>
+                <button type="button" onclick="insertFormatting('[', '](url)')" title="Link"><i class="fas fa-link" aria-hidden="true"></i></button>
             </div>
             <div class="form-group">
                 <textarea id="replyContent" name="content" class="form-textarea" 

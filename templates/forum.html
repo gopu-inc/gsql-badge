@@ -586,15 +586,15 @@ FORUM CONTENT
                         <div class="topic-title">
                             <span class="topic-title-text">{{ topic.title }}</span>
                             {% if topic.pinned %}
-                            <span class="topic-badge pinned">📌 Pinned</span>
+                            <span class="topic-badge pinned"><i class="fas fa-thumbtack" aria-hidden="true"></i> Pinned</span>
                             {% endif %}
                             {% if topic.solved %}
-                            <span class="topic-badge solved">✅ Solved</span>
+                            <span class="topic-badge solved"><i class="fas fa-circle-check" aria-hidden="true"></i> Solved</span>
                             {% endif %}
                             {% if topic.category == 'announcements' %}
-                            <span class="topic-badge announcement">📢 Announcement</span>
+                            <span class="topic-badge announcement"><i class="fas fa-bullhorn" aria-hidden="true"></i> Announcement</span>
                             {% elif topic.category == 'help' %}
-                            <span class="topic-badge question">❓ Help</span>
+                            <span class="topic-badge question"><i class="fas fa-circle-question" aria-hidden="true"></i> Help</span>
                             {% endif %}
                         </div>
                         <div class="topic-meta">
@@ -704,7 +704,7 @@ FORUM CONTENT
         <aside class="forum-sidebar">
             <!-- Stats -->
             <div class="sidebar-card">
-                <h3>📊 Forum Stats</h3>
+                <h3><i class="fas fa-chart-column" aria-hidden="true"></i> Forum Stats</h3>
                 <div class="sidebar-stats-grid">
                     <div class="sidebar-stat-item">
                         <div class="sidebar-stat-value" style="color: var(--accent-blue);">{{ total_topics }}</div>
@@ -727,7 +727,7 @@ FORUM CONTENT
 
             <!-- Popular Tags -->
             <div class="sidebar-card">
-                <h3>🏷️ Popular Tags</h3>
+                <h3><i class="fas fa-tag" aria-hidden="true"></i> Popular Tags</h3>
                 <div class="tag-cloud">
                     {% set all_tags = [] %}
                     {% for topic in topics %}
@@ -746,7 +746,7 @@ FORUM CONTENT
 
             <!-- Top Contributors -->
             <div class="sidebar-card">
-                <h3>🏆 Top Contributors</h3>
+                <h3><i class="fas fa-trophy" aria-hidden="true"></i> Top Contributors</h3>
                 {% if top_contributors %}
                 <ul class="top-contributors">
                     {% for user in top_contributors[:5] %}

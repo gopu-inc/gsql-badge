@@ -22,12 +22,12 @@
                 <select name="category" required
                         class="w-full px-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl text-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition-all">
                     <option value="" disabled selected>Select a category</option>
-                    <option value="general">💬 General Discussion</option>
-                    <option value="development">📦 Package Development</option>
-                    <option value="support">🆘 Help & Support</option>
-                    <option value="announcements">📢 Announcements</option>
-                    <option value="features">💡 Feature Requests</option>
-                    <option value="showcase">🚀 Show & Tell</option>
+                    <option value="general">General Discussion</option>
+                    <option value="development">Package Development</option>
+                    <option value="support">Help &amp; Support</option>
+                    <option value="announcements">Announcements</option>
+                    <option value="features">Feature Requests</option>
+                    <option value="showcase">Show &amp; Tell</option>
                 </select>
             </div>
 
@@ -37,7 +37,7 @@
                 <input type="text" name="title" required
                        maxlength="100"
                        class="w-full px-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500/50 focus:border-sky-500 transition-all"
-                       placeholder="e.g., How to create my first APKM package?">
+                       placeholder="e.g., How to create my first Goscript package?">
                 <p class="text-xs text-slate-500 mt-1">Be specific and descriptive (max 100 characters)</p>
             </div>
 
@@ -45,7 +45,7 @@
             <div>
                 <label class="block text-sm font-medium text-slate-300 mb-2">Tags</label>
                 <div class="flex flex-wrap gap-2 mb-3">
-                    <button type="button" onclick="addTag('apkm')" class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-sm hover:bg-sky-500 hover:text-white transition-all">#apkm</button>
+                    <button type="button" onclick="addTag('goscript')" class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-sm hover:bg-sky-500 hover:text-white transition-all">#goscript</button>
                     <button type="button" onclick="addTag('help')" class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-sm hover:bg-sky-500 hover:text-white transition-all">#help</button>
                     <button type="button" onclick="addTag('development')" class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-sm hover:bg-sky-500 hover:text-white transition-all">#development</button>
                     <button type="button" onclick="addTag('bug')" class="px-3 py-1 bg-slate-800 text-slate-300 rounded-full text-sm hover:bg-sky-500 hover:text-white transition-all">#bug</button>
